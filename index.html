@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Registro de Procedimientos — Hospital Naval</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0B2A4A;
+    --navy-2:#123a63;
+    --teal:#0E9F8E;
+    --teal-d:#0b8175;
+    --bg:#eef2f6;
+    --card:#ffffff;
+    --ink:#11202e;
+    --muted:#5a6b7a;
+    --line:#d7dee6;
+    --danger:#c0392b;
+    --ok:#0E9F8E;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'IBM Plex Sans',system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 50% -200px, rgba(14,159,142,.10), transparent 60%),
+      linear-gradient(180deg,#e9eef3,#eef2f6);
+    min-height:100vh;
+    padding:18px 14px 60px;
+  }
+  .wrap{max-width:560px;margin:0 auto;}
+
+  /* ---- Header ---- */
+  .top{
+    background:linear-gradient(135deg,var(--navy),var(--navy-2));
+    color:#fff;border-radius:var(--radius);
+    padding:18px 20px;position:relative;overflow:hidden;
+    box-shadow:0 10px 30px -12px rgba(11,42,74,.55);
+  }
+  .top::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;
+    border-radius:50%;background:rgba(14,159,142,.18);}
+  .top .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.18em;
+    text-transform:uppercase;color:#9fc6e8;}
+  .top h1{margin:6px 0 2px;font-size:23px;font-weight:700;letter-spacing:-.01em;}
+  .top .sub{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#bcd4ea;letter-spacing:.04em;}
+
+  /* ---- Sections ---- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;margin-top:14px;box-shadow:0 4px 14px -10px rgba(11,42,74,.25);}
+  .label{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--muted);margin:0 0 9px;display:block;}
+  .req::after{content:" *";color:var(--teal-d);}
+
+  /* ---- Inputs ---- */
+  input,select,textarea{
+    width:100%;font-family:inherit;font-size:16px;color:var(--ink);
+    background:#fff;border:1.5px solid var(--line);border-radius:10px;
+    padding:12px 12px;outline:none;transition:border-color .15s, box-shadow .15s;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--teal);
+    box-shadow:0 0 0 3px rgba(14,159,142,.18);}
+  textarea{resize:vertical;min-height:64px;}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .row-3{display:grid;grid-template-columns:1.4fr .8fr .8fr;gap:10px;}
+  .field{margin-bottom:12px;}
+  .field:last-child{margin-bottom:0;}
+
+  /* ---- Segmented (unidad / sexo / rol) ---- */
+  .seg{display:flex;gap:8px;flex-wrap:wrap;}
+  .seg button{flex:1;min-width:84px;cursor:pointer;font-family:inherit;font-size:15px;
+    font-weight:600;color:var(--navy);background:#f3f6f9;border:1.5px solid var(--line);
+    border-radius:11px;padding:13px 8px;transition:all .14s;}
+  .seg button.on{background:var(--navy);color:#fff;border-color:var(--navy);
+    box-shadow:0 6px 16px -8px rgba(11,42,74,.6);}
+  .seg.teal button.on{background:var(--teal);border-color:var(--teal);}
+
+  /* ---- Chips ---- */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{cursor:pointer;font-size:14px;font-weight:500;color:var(--navy);
+    background:#f3f6f9;border:1.5px solid var(--line);border-radius:999px;
+    padding:9px 14px;transition:all .14s;user-select:none;}
+  .chip.on{background:var(--teal);color:#fff;border-color:var(--teal);}
+  .chip.dx.on{background:var(--navy);border-color:var(--navy);}
+
+  /* ---- Save ---- */
+  .save{width:100%;margin-top:16px;cursor:pointer;font-family:inherit;font-size:17px;
+    font-weight:700;letter-spacing:.01em;color:#fff;border:none;border-radius:13px;
+    padding:16px;background:linear-gradient(135deg,var(--teal),var(--teal-d));
+    box-shadow:0 10px 24px -10px rgba(14,159,142,.7);transition:transform .1s, filter .15s;}
+  .save:active{transform:translateY(1px);filter:brightness(.97);}
+
+  /* ---- Toast ---- */
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
+    background:var(--navy);color:#fff;padding:13px 20px;border-radius:12px;font-weight:600;
+    font-size:15px;opacity:0;pointer-events:none;transition:all .25s;z-index:50;
+    box-shadow:0 12px 30px -10px rgba(0,0,0,.5);}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .toast.err{background:var(--danger);}
+
+  /* ---- List ---- */
+  .listhead{display:flex;align-items:center;justify-content:space-between;margin-top:26px;}
+  .listhead h2{font-size:17px;margin:0;color:var(--navy);}
+  .count{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#fff;background:var(--teal);
+    padding:3px 9px;border-radius:999px;}
+  .hint{font-size:12px;color:var(--muted);margin:6px 0 0;}
+  .item{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--teal);
+    border-radius:12px;padding:12px 14px;margin-top:10px;position:relative;}
+  .item .meta{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);
+    letter-spacing:.04em;text-transform:uppercase;}
+  .item .who{font-weight:700;color:var(--navy);margin:3px 0;font-size:15px;}
+  .item .det{font-size:13px;color:var(--ink);}
+  .item .rol{display:inline-block;font-size:11px;font-weight:600;border-radius:6px;padding:1px 7px;
+    margin-left:6px;vertical-align:middle;}
+  .rol.op{background:#dff3f0;color:var(--teal-d);}
+  .rol.as{background:#e7eef6;color:var(--navy);}
+  .del{position:absolute;top:10px;right:10px;width:28px;height:28px;border:none;cursor:pointer;
+    background:#f3f6f9;color:var(--muted);border-radius:8px;font-size:15px;line-height:1;}
+  .del:active{background:#ffe6e2;color:var(--danger);}
+  .empty{text-align:center;color:var(--muted);font-size:14px;padding:22px 0;}
+
+  .csv{width:100%;margin-top:14px;cursor:pointer;font-family:'IBM Plex Mono',monospace;
+    font-size:13px;font-weight:600;letter-spacing:.05em;color:var(--navy);background:#fff;
+    border:1.5px solid var(--navy);border-radius:11px;padding:13px;}
+  .csv:active{background:var(--navy);color:#fff;}
+
+  .footnote{text-align:center;font-family:'IBM Plex Mono',monospace;font-size:10px;
+    color:#9aa8b5;letter-spacing:.08em;margin-top:24px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="eyebrow">Hospital Naval Pedro Mallo · Cardiología</div>
+    <h1>Registro de procedimientos</h1>
+    <div class="sub">UCO · UTI · PISO</div>
+  </header>
+
+  <!-- UNIDAD -->
+  <section class="card">
+    <span class="label req">Unidad de internación</span>
+    <div class="seg" id="unidad">
+      <button type="button" data-v="UCO">🫀 UCO</button>
+      <button type="button" data-v="UTI">🏥 UTI</button>
+      <button type="button" data-v="PISO">🛏️ PISO</button>
+    </div>
+  </section>
+
+  <!-- PACIENTE -->
+  <section class="card">
+    <div class="field">
+      <span class="label req">Apellido / identificador</span>
+      <input id="paciente" type="text" autocomplete="off" placeholder="Ej.: González / cama 4">
+    </div>
+    <div class="row-3">
+      <div class="field" style="margin-bottom:0">
+        <span class="label">Fecha ingreso</span>
+        <input id="fecha" type="date">
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <span class="label">Edad</span>
+        <input id="edad" type="number" inputmode="numeric" min="0" max="120" placeholder="años">
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <span class="label">Cama</span>
+        <input id="cama" type="text" autocomplete="off" placeholder="N°">
+      </div>
+    </div>
+    <div class="field" style="margin-top:12px;margin-bottom:0">
+      <span class="label">Sexo</span>
+      <div class="seg teal" id="sexo">
+        <button type="button" data-v="M">Masculino</button>
+        <button type="button" data-v="F">Femenino</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIAGNOSTICO -->
+  <section class="card">
+    <span class="label req">Diagnóstico</span>
+    <div class="chips" id="diagnostico">
+      <!-- single-select -->
+    </div>
+  </section>
+
+  <!-- PROCEDIMIENTOS -->
+  <section class="card">
+    <span class="label req">Procedimientos realizados</span>
+    <div class="chips" id="procedimientos">
+      <!-- multi-select -->
+    </div>
+  </section>
+
+  <!-- RESIDENTE + ROL -->
+  <section class="card">
+    <div class="field">
+      <span class="label req">Residente</span>
+      <select id="residente">
+        <option value="">Seleccionar residente…</option>
+        <optgroup label="R4 — Cuarto año">
+          <option>Longhena, Constanza</option>
+          <option>Molina, Milagros</option>
+          <option>Petraglia, Cynthia</option>
+          <option>Espinoza, Juan Manuel</option>
+          <option>Berasategui, Agustina</option>
+        </optgroup>
+        <optgroup label="R3 — Tercer año">
+          <option>Alfonzo, Carlos</option>
+          <option>Hernández, Francisco</option>
+          <option>Gómez, Tomás</option>
+          <option>Martínez, Agustín</option>
+          <option>Estrada, Diego</option>
+        </optgroup>
+        <optgroup label="R2 — Segundo año">
+          <option>Weisser, Silvina</option>
+          <option>Otero, Álvaro</option>
+          <option>Encinas, Brenda</option>
+        </optgroup>
+        <optgroup label="R1 — Primer año">
+          <option>Pavez</option>
+          <option>Amitrano</option>
+          <option>Criach</option>
+          <option>Robledo</option>
+          <option>Colombato</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="field" style="margin-bottom:0">
+      <span class="label req">Rol en el procedimiento</span>
+      <div class="seg teal" id="rol">
+        <button type="button" data-v="Operador Principal">Operador Principal</button>
+        <button type="button" data-v="Asistidor">Asistidor</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- OBSERVACIONES -->
+  <section class="card">
+    <span class="label">Observaciones</span>
+    <textarea id="observaciones" placeholder="Opcional"></textarea>
+  </section>
+
+  <button class="save" id="guardar">💾 Guardar procedimiento</button>
+
+  <!-- LISTA -->
+  <div class="listhead">
+    <h2>Registrados</h2>
+    <span class="count" id="count">0</span>
+  </div>
+  <p class="hint">Esta lista es tu copia local en este dispositivo. Borrar un ítem acá no lo borra del Sheet.</p>
+  <div id="lista"></div>
+
+  <button class="csv" id="exportar">⬇ EXPORTAR A CSV</button>
+
+  <div class="footnote">REGISTRO INTERNO DE ACTIVIDAD — NO REEMPLAZA LA HISTORIA CLÍNICA</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ====================================================================
+   CONFIG — PEGÁ ACÁ LA URL NUEVA DEL APPS SCRIPT (Nueva implementación)
+   ==================================================================== */
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzdfJ2R_u0E5W1wFvKvBxqECcY4ryVhXsTgRizxHAwWArV9gEp5h1Uc1T5BYsR2u2vVfQ/exec";
+/* ==================================================================== */
+
+const STORAGE_KEY = "registros_procedimientos";
+
+const DIAGNOSTICOS = ["SBVM","SHOCK CARDIOGÉNICO","POST CRM","INFECCIÓN/RECAMBIO",
+  "ARRITMIA/PCR","HTA","IRA RENAL","INSUF CARDIACA","OTROS"];
+const PROCEDIMIENTOS = ["CVC","TAM","IOT","Swan-Ganz","CVE","MCP trans.","Isoproterenol",
+  "Pericardioc.","VNI","Trombolíticos","Inotrópicos","BCPIA","Cook","OTRO"];
+
+/* ---------- Construcción de chips ---------- */
+const dxBox = document.getElementById("diagnostico");
+DIAGNOSTICOS.forEach(d=>{
+  const c=document.createElement("div");
+  c.className="chip dx"; c.textContent=d; c.dataset.v=d;
+  c.onclick=()=>{ // single-select
+    const was=c.classList.contains("on");
+    dxBox.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));
+    if(!was) c.classList.add("on");
+  };
+  dxBox.appendChild(c);
+});
+
+const procBox = document.getElementById("procedimientos");
+PROCEDIMIENTOS.forEach(p=>{
+  const c=document.createElement("div");
+  c.className="chip"; c.textContent=p; c.dataset.v=p;
+  c.onclick=()=>c.classList.toggle("on"); // multi-select
+  procBox.appendChild(c);
+});
+
+/* ---------- Segmentados single-select ---------- */
+function segSetup(id){
+  const box=document.getElementById(id);
+  box.querySelectorAll("button").forEach(b=>{
+    b.onclick=()=>{
+      const was=b.classList.contains("on");
+      box.querySelectorAll("button").forEach(x=>x.classList.remove("on"));
+      if(!was) b.classList.add("on");
+    };
+  });
+}
+["unidad","sexo","rol"].forEach(segSetup);
+
+function segVal(id){const on=document.querySelector("#"+id+" .on");return on?on.dataset.v:"";}
+function chipsVal(id,multi){
+  const on=[...document.querySelectorAll("#"+id+" .chip.on")].map(c=>c.dataset.v);
+  return multi?on.join(", "):(on[0]||"");
+}
+
+/* ---------- Fecha por defecto: hoy ---------- */
+document.getElementById("fecha").value = new Date().toISOString().slice(0,10);
+
+/* ---------- Toast ---------- */
+let toastT;
+function toast(msg,err){
+  const t=document.getElementById("toast");
+  t.textContent=msg; t.className="toast show"+(err?" err":"");
+  clearTimeout(toastT); toastT=setTimeout(()=>t.className="toast",2600);
+}
+
+/* ---------- Guardar ---------- */
+document.getElementById("guardar").onclick=function(){
+  const reg={
+    unidad: segVal("unidad"),
+    fecha: document.getElementById("fecha").value,
+    cama: document.getElementById("cama").value.trim(),
+    paciente: document.getElementById("paciente").value.trim(),
+    edad: document.getElementById("edad").value.trim(),
+    sexo: segVal("sexo"),
+    diagnostico: chipsVal("diagnostico",false),
+    procedimientos: chipsVal("procedimientos",true),
+    residente: document.getElementById("residente").value,
+    rol: segVal("rol"),
+    observaciones: document.getElementById("observaciones").value.trim(),
+    id: String(Date.now()),
+    ts: new Date().toISOString()
+  };
+
+  // Validación de los campos que importan para el conteo
+  if(!reg.unidad)        return toast("Falta la unidad",true);
+  if(!reg.paciente)      return toast("Falta apellido / identificador",true);
+  if(!reg.diagnostico)   return toast("Falta el diagnóstico",true);
+  if(!reg.procedimientos)return toast("Marcá al menos un procedimiento",true);
+  if(!reg.residente)     return toast("Falta el residente",true);
+  if(!reg.rol)           return toast("Falta el rol",true);
+
+  // Envío al Sheet (patrón img beacon: sortea CORS)
+  enviarAlSheet(reg);
+
+  // Copia local
+  const arr=getLocal(); arr.push(reg); setLocal(arr);
+  render();
+  resetForm();
+  toast("Guardado ✓");
+};
+
+function enviarAlSheet(reg){
+  if(!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.indexOf("PEGAR_URL")===0){
+    toast("Guardado solo en local: falta cargar la URL del script",true);
+    return;
+  }
+  const q=new URLSearchParams({
+    unidad:reg.unidad, fecha:reg.fecha, cama:reg.cama, paciente:reg.paciente,
+    edad:reg.edad, sexo:reg.sexo, diagnostico:reg.diagnostico,
+    procedimientos:reg.procedimientos, residente:reg.residente, rol:reg.rol,
+    observaciones:reg.observaciones, id:reg.id
+  }).toString();
+  const img=new Image();
+  img.src=GOOGLE_SCRIPT_URL+"?"+q; // la respuesta no se lee (CORS): el Sheet igual escribe la fila
+}
+
+/* ---------- localStorage ---------- */
+function getLocal(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||[]}catch(e){return[]}}
+function setLocal(a){localStorage.setItem(STORAGE_KEY,JSON.stringify(a));}
+
+/* ---------- Reset ---------- */
+function resetForm(){
+  document.querySelectorAll(".chip.on,.seg .on").forEach(x=>x.classList.remove("on"));
+  document.getElementById("paciente").value="";
+  document.getElementById("edad").value="";
+  document.getElementById("cama").value="";
+  document.getElementById("observaciones").value="";
+  document.getElementById("residente").value="";
+  document.getElementById("fecha").value=new Date().toISOString().slice(0,10);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ---------- Render lista ---------- */
+function render(){
+  const arr=getLocal().slice().reverse();
+  document.getElementById("count").textContent=arr.length;
+  const box=document.getElementById("lista");
+  if(!arr.length){box.innerHTML='<div class="empty">Todavía no hay registros en este dispositivo.</div>';return;}
+  box.innerHTML=arr.map(r=>{
+    const rolClass=r.rol==="Operador Principal"?"op":"as";
+    const rolTxt=r.rol==="Operador Principal"?"OP. PRINCIPAL":"ASISTIDOR";
+    return `<div class="item">
+      <button class="del" data-id="${r.id}" title="Quitar de esta lista">✕</button>
+      <div class="meta">${r.fecha||""} · ${r.unidad||""} · ${esc(r.diagnostico)}</div>
+      <div class="who">${esc(r.residente)}<span class="rol ${rolClass}">${rolTxt}</span></div>
+      <div class="det">${esc(r.paciente)}${r.cama?" (cama "+esc(r.cama)+")":""} — <b>${esc(r.procedimientos)}</b></div>
+    </div>`;
+  }).join("");
+  box.querySelectorAll(".del").forEach(b=>b.onclick=()=>{
+    setLocal(getLocal().filter(x=>x.id!==b.dataset.id)); render();
+  });
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+/* ---------- Export CSV ---------- */
+document.getElementById("exportar").onclick=function(){
+  const arr=getLocal();
+  if(!arr.length){return toast("No hay registros para exportar",true);}
+  const cols=["ts","unidad","fecha","cama","paciente","edad","sexo","diagnostico","procedimientos","residente","rol","observaciones","id"];
+  const head=["Timestamp","Unidad","Fecha","Cama","Paciente","Edad","Sexo","Diagnóstico","Procedimientos","Residente","Rol","Observaciones","ID"];
+  const lines=[head.join(",")];
+  arr.forEach(r=>lines.push(cols.map(c=>csv(r[c])).join(",")));
+  const blob=new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8;"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="procedimientos_"+new Date().toISOString().slice(0,10)+".csv";
+  a.click();
+};
+function csv(v){v=String(v==null?"":v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+
+render();
+</script>
+</body>
+</html>
