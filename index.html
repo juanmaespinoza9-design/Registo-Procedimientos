@@ -118,6 +118,7 @@
     margin-left:6px;vertical-align:middle;}
   .rol.op{background:#dff3f0;color:var(--teal-d);}
   .rol.as{background:#e7eef6;color:var(--navy);}
+  .rol.sup{background:#f0e9f6;color:#5b3d7a;}
   .del{position:absolute;top:10px;right:10px;width:28px;height:28px;border:none;cursor:pointer;
     background:#f3f6f9;color:var(--muted);border-radius:8px;font-size:15px;line-height:1;}
   .del:active{background:#ffe6e2;color:var(--danger);}
@@ -203,38 +204,48 @@
       <select id="residente">
         <option value="">Seleccionar residente…</option>
         <optgroup label="R4 — Cuarto año">
-          <option>Longhena, Constanza</option>
-          <option>Molina, Milagros</option>
-          <option>Petraglia, Cynthia</option>
-          <option>Espinoza, Juan Manuel</option>
-          <option>Berasategui, Agustina</option>
-        </optgroup>
-        <optgroup label="R3 — Tercer año">
           <option>Alfonzo, Carlos</option>
           <option>Hernández, Francisco</option>
           <option>Gómez, Tomás</option>
           <option>Martínez, Agustín</option>
           <option>Estrada, Diego</option>
         </optgroup>
-        <optgroup label="R2 — Segundo año">
+        <optgroup label="R3 — Tercer año">
           <option>Weisser, Silvina</option>
           <option>Otero, Álvaro</option>
           <option>Encinas, Brenda</option>
         </optgroup>
-        <optgroup label="R1 — Primer año">
+        <optgroup label="R2 — Segundo año">
           <option>Pavez</option>
           <option>Amitrano</option>
           <option>Criach</option>
           <option>Robledo</option>
           <option>Colombato</option>
         </optgroup>
+        <optgroup label="R1 — Primer año">
+          <option>Calvo, Sol Agustina</option>
+          <option>Sabate, Constanza Delfina</option>
+          <option>Calvo, Juan Ignacio</option>
+          <option>Rodríguez, Matías Pablo</option>
+          <option>Moreno Cáceres, Carolina Belén</option>
+        </optgroup>
+        <!-- Ciclo 2025-2026: egresan en octubre de 2026. Borrar este bloque entero
+             cuando termine la rotación; el resto de la lista ya es el plantel 26-27. -->
+        <optgroup label="Ciclo 2025-2026 — hasta octubre">
+          <option>Longhena, Constanza</option>
+          <option>Molina, Milagros</option>
+          <option>Petraglia, Cynthia</option>
+          <option>Berasategui, Agustina</option>
+          <option>Espinoza, Juan Manuel</option>
+        </optgroup>
       </select>
     </div>
     <div class="field" style="margin-bottom:0">
       <span class="label req">Rol en el procedimiento</span>
       <div class="seg teal" id="rol">
-        <button type="button" data-v="Operador Principal">Operador Principal</button>
+        <button type="button" data-v="Operador Principal">Operador</button>
         <button type="button" data-v="Asistidor">Asistidor</button>
+        <button type="button" data-v="Supervisor">Supervisor</button>
       </div>
     </div>
   </section>
@@ -271,16 +282,55 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzdfJ2R_u0E5W
 
 const STORAGE_KEY = "registros_procedimientos";
 
-const DIAGNOSTICOS = ["SBVM","SHOCK CARDIOGÉNICO","POST CRM","INFECCIÓN/RECAMBIO",
-  "ARRITMIA/PCR","HTA","IRA RENAL","INSUF CARDIACA","OTROS"];
-const PROCEDIMIENTOS = ["CVC","TAM","IOT","Swan-Ganz","CVE","MCP trans.","Isoproterenol",
-  "Pericardioc.","VNI","Trombolíticos","Inotrópicos","BCPIA","Cook","OTRO"];
+/* Cada entrada es [etiqueta corta que se ve en pantalla, término completo que baja al Sheet].
+   La pantalla se lee de un vistazo; el Sheet queda con el nombre explícito para los reportes. */
+const DIAGNOSTICOS = [
+  // Coronario
+  ["IAMCEST",      "Infarto agudo de miocardio con elevación del segmento ST"],
+  ["SCASEST",      "Síndrome coronario agudo sin elevación del segmento ST"],
+  // Insuficiencia cardíaca y shock
+  ["IC DESCOMP.",  "Insuficiencia cardíaca descompensada"],
+  ["SHOCK CG",     "Shock cardiogénico"],
+  ["SBVM",         "Síndrome de bajo volumen minuto"],
+  // Arritmia
+  ["TAQUI",        "Taquiarritmia"],
+  ["BRADI/BAV",    "Bradiarritmia o bloqueo auriculoventricular"],
+  ["PCR",          "Paro cardiorrespiratorio"],
+  // Estructural y vascular
+  ["VALVULOP.",    "Valvulopatía descompensada"],
+  ["ENDOCARD.",    "Endocarditis infecciosa"],
+  ["TAPONAM.",     "Taponamiento cardíaco o derrame pericárdico"],
+  ["MIO-PERICARD.","Miocarditis o pericarditis"],
+  ["DISECCIÓN AO", "Disección aórtica"],
+  ["TEP",          "Tromboembolismo de pulmón"],
+  // Post-quirúrgico y dispositivos
+  ["POST QX CV",   "Postoperatorio de cirugía cardiovascular"],
+  ["DISPOSITIVO",  "Infección o recambio de dispositivo cardíaco"],
+  ["OTROS",        "Otros"]
+];
+
+const PROCEDIMIENTOS = [
+  ["CVC",          "Catéter venoso central"],
+  ["TAM",          "Línea arterial para presión invasiva"],
+  ["IOT",          "Intubación orotraqueal"],
+  ["VNI",          "Ventilación no invasiva"],
+  ["SWAN-GANZ",    "Catéter de Swan-Ganz"],
+  ["CVE",          "Cardioversión eléctrica"],
+  ["MCP TRANS.",   "Marcapaso transitorio"],
+  ["PERICARDIOC.", "Pericardiocentesis"],
+  ["BCPIA",        "Balón de contrapulsación intraaórtico"],
+  ["DIÁLISIS",     "Catéter de diálisis"],
+  ["ECOCARDIO",    "Ecocardiograma transtorácico"],
+  ["TORACOC.",     "Toracocentesis o drenaje pleural"],
+  ["RCP",          "Reanimación cardiopulmonar avanzada"],
+  ["OTRO",         "Otro"]
+];
 
 /* ---------- Construcción de chips ---------- */
 const dxBox = document.getElementById("diagnostico");
-DIAGNOSTICOS.forEach(d=>{
+DIAGNOSTICOS.forEach(([etiqueta,valor])=>{
   const c=document.createElement("div");
-  c.className="chip dx"; c.textContent=d; c.dataset.v=d;
+  c.className="chip dx"; c.textContent=etiqueta; c.dataset.v=valor; c.title=valor;
   c.onclick=()=>{ // single-select
     const was=c.classList.contains("on");
     dxBox.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));
@@ -290,9 +340,9 @@ DIAGNOSTICOS.forEach(d=>{
 });
 
 const procBox = document.getElementById("procedimientos");
-PROCEDIMIENTOS.forEach(p=>{
+PROCEDIMIENTOS.forEach(([etiqueta,valor])=>{
   const c=document.createElement("div");
-  c.className="chip"; c.textContent=p; c.dataset.v=p;
+  c.className="chip"; c.textContent=etiqueta; c.dataset.v=valor; c.title=valor;
   c.onclick=()=>c.classList.toggle("on"); // multi-select
   procBox.appendChild(c);
 });
@@ -401,8 +451,8 @@ function render(){
   const box=document.getElementById("lista");
   if(!arr.length){box.innerHTML='<div class="empty">Todavía no hay registros en este dispositivo.</div>';return;}
   box.innerHTML=arr.map(r=>{
-    const rolClass=r.rol==="Operador Principal"?"op":"as";
-    const rolTxt=r.rol==="Operador Principal"?"OP. PRINCIPAL":"ASISTIDOR";
+    const rolClass=r.rol==="Operador Principal"?"op":(r.rol==="Supervisor"?"sup":"as");
+    const rolTxt=r.rol==="Operador Principal"?"OP. PRINCIPAL":(r.rol==="Supervisor"?"SUPERVISOR":"ASISTIDOR");
     return `<div class="item">
       <button class="del" data-id="${r.id}" title="Quitar de esta lista">✕</button>
       <div class="meta">${r.fecha||""} · ${r.unidad||""} · ${esc(r.diagnostico)}</div>
